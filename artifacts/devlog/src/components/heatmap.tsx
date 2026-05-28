@@ -49,10 +49,12 @@ export function Heatmap({ data = [] }: HeatmapProps) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  // Start from the Sunday on or before May 1 of the current year
-  const may1 = new Date(today.getFullYear(), 4, 1); // month 4 = May
-  const startSunday = new Date(may1);
-  startSunday.setDate(may1.getDate() - may1.getDay());
+  // Start from May 1 of the current year
+  const rangeStart = new Date(today.getFullYear(), 4, 1); // May 1
+
+  // Find the Sunday on or before May 1 so weeks align to calendar columns
+  const startSunday = new Date(rangeStart);
+  startSunday.setDate(rangeStart.getDate() - rangeStart.getDay());
 
   // Build 53 weekly columns (May → ~end of April next year)
   const weeks: Date[][] = [];
@@ -68,12 +70,21 @@ export function Heatmap({ data = [] }: HeatmapProps) {
     cur.setDate(cur.getDate() + 7);
   }
 
-  // Month labels: show label on first column whose Sunday is a new month
+  // Month labels: based on the first *visible* (>= rangeStart) day in the column
   const monthLabels: string[] = weeks.map((week, i) => {
-    const sun = week[0];
-    if (i === 0) return format(sun, "MMM yyyy");
-    const prevSun = weeks[i - 1][0];
-    if (sun.getMonth() !== prevSun.getMonth()) return format(sun, "MMM");
+    // First visible day in this column
+    const firstVisible = week.find((d) => d >= rangeStart);
+    if (!firstVisible) return "";
+
+    if (i === 0) return format(firstVisible, "MMM yyyy");
+
+    // Find first visible day of previous column
+    const prevFirstVisible = weeks[i - 1].find((d) => d >= rangeStart);
+    if (!prevFirstVisible) return format(firstVisible, "MMM yyyy");
+
+    if (firstVisible.getMonth() !== prevFirstVisible.getMonth()) {
+      return format(firstVisible, "MMM");
+    }
     return "";
   });
 
@@ -130,12 +141,29 @@ export function Heatmap({ data = [] }: HeatmapProps) {
         {/* Cells */}
         {weeks.map((week, col) =>
           week.map((day, row) => {
+            const cx = dayLabelWidth + col * colWidth;
+            const cy = labelHeight + row * colWidth;
+
+            // Days before May 1 — invisible placeholder to keep grid aligned
+            if (day < rangeStart) {
+              return (
+                <rect
+                  key={`${col}-${row}`}
+                  x={cx}
+                  y={cy}
+                  width={cellSize}
+                  height={cellSize}
+                  rx={2}
+                  fill="transparent"
+                  stroke="none"
+                />
+              );
+            }
+
             const isFuture = day > today;
             const dateStr = format(day, "yyyy-MM-dd");
             const count = isFuture ? 0 : (countMap.get(dateStr) || 0);
             const style = getIntensityStyle(count, isFuture, isDark);
-            const cx = dayLabelWidth + col * colWidth;
-            const cy = labelHeight + row * colWidth;
 
             return (
               <rect
