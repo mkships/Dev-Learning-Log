@@ -7,23 +7,37 @@ interface HeatmapProps {
 
 const DAYS = ["", "Mon", "", "Wed", "", "Fri", ""];
 
-function getIntensityStyle(count: number, dark: boolean): React.CSSProperties {
-  if (dark) {
-    if (count === 0) return { backgroundColor: "#161b22", border: "1px solid #21262d" };
-    if (count === 1) return { backgroundColor: "#0e4429", border: "1px solid #0e4429" };
-    if (count <= 3) return { backgroundColor: "#006d32", border: "1px solid #006d32" };
-    if (count <= 6) return { backgroundColor: "#26a641", border: "1px solid #26a641" };
-    return { backgroundColor: "#39d353", border: "1px solid #39d353" };
+function getIntensityStyle(
+  count: number,
+  isFuture: boolean,
+  dark: boolean
+): { fill: string; stroke: string } {
+  if (isFuture) {
+    return dark
+      ? { fill: "#0d1117", stroke: "#21262d" }
+      : { fill: "#f0f4f8", stroke: "#e1e4e8" };
   }
-  if (count === 0) return { backgroundColor: "#ebedf0", border: "1px solid #e1e4e8" };
-  if (count === 1) return { backgroundColor: "#9be9a8", border: "1px solid #9be9a8" };
-  if (count <= 3) return { backgroundColor: "#40c463", border: "1px solid #40c463" };
-  if (count <= 6) return { backgroundColor: "#30a14e", border: "1px solid #30a14e" };
-  return { backgroundColor: "#216e39", border: "1px solid #216e39" };
+  if (dark) {
+    if (count === 0) return { fill: "#161b22", stroke: "#21262d" };
+    if (count === 1) return { fill: "#0e4429", stroke: "#0e4429" };
+    if (count <= 3) return { fill: "#006d32", stroke: "#006d32" };
+    if (count <= 6) return { fill: "#26a641", stroke: "#26a641" };
+    return { fill: "#39d353", stroke: "#39d353" };
+  }
+  if (count === 0) return { fill: "#ebedf0", stroke: "#e1e4e8" };
+  if (count === 1) return { fill: "#9be9a8", stroke: "#9be9a8" };
+  if (count <= 3) return { fill: "#40c463", stroke: "#40c463" };
+  if (count <= 6) return { fill: "#30a14e", stroke: "#30a14e" };
+  return { fill: "#216e39", stroke: "#216e39" };
 }
 
 export function Heatmap({ data = [] }: HeatmapProps) {
-  const [tooltip, setTooltip] = useState<{ text: string; x: number; y: number } | null>(null);
+  const [tooltip, setTooltip] = useState<{
+    text: string;
+    x: number;
+    y: number;
+    row: number;
+  } | null>(null);
 
   const isDark = document.documentElement.classList.contains("dark");
 
@@ -35,35 +49,30 @@ export function Heatmap({ data = [] }: HeatmapProps) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  // Align to the Sunday of the current week
-  const thisSunday = new Date(today);
-  thisSunday.setDate(today.getDate() - today.getDay());
+  // Start from the Sunday on or before May 1 of the current year
+  const may1 = new Date(today.getFullYear(), 4, 1); // month 4 = May
+  const startSunday = new Date(may1);
+  startSunday.setDate(may1.getDate() - may1.getDay());
 
-  // Go back 51 weeks to get 52 columns total
-  const startSunday = new Date(thisSunday);
-  startSunday.setDate(thisSunday.getDate() - 51 * 7);
-
-  // Build 52 weekly columns, each containing 7 Date | null entries (null = future)
-  const weeks: (Date | null)[][] = [];
+  // Build 53 weekly columns (May → ~end of April next year)
+  const weeks: Date[][] = [];
   const cur = new Date(startSunday);
-  while (cur <= thisSunday) {
-    const week: (Date | null)[] = [];
+  for (let w = 0; w < 53; w++) {
+    const week: Date[] = [];
     for (let d = 0; d < 7; d++) {
       const day = new Date(cur);
       day.setDate(cur.getDate() + d);
-      week.push(day <= today ? day : null);
+      week.push(day);
     }
     weeks.push(week);
     cur.setDate(cur.getDate() + 7);
   }
 
-  // Build month labels: show month name on the first column that starts in that month
+  // Month labels: show label on first column whose Sunday is a new month
   const monthLabels: string[] = weeks.map((week, i) => {
     const sun = week[0];
-    if (!sun) return "";
-    if (i === 0) return format(sun, "MMM");
+    if (i === 0) return format(sun, "MMM yyyy");
     const prevSun = weeks[i - 1][0];
-    if (!prevSun) return "";
     if (sun.getMonth() !== prevSun.getMonth()) return format(sun, "MMM");
     return "";
   });
@@ -71,17 +80,20 @@ export function Heatmap({ data = [] }: HeatmapProps) {
   const cellSize = 11;
   const gap = 3;
   const colWidth = cellSize + gap;
-  const labelHeight = 16;
-  const dayLabelWidth = 24;
+  const labelHeight = 18;
+  const dayLabelWidth = 26;
   const totalWidth = dayLabelWidth + weeks.length * colWidth;
   const totalHeight = labelHeight + 7 * colWidth;
+
+  // Tooltip shows above cells except for the top 2 rows where it flips below
+  const FLIP_THRESHOLD = 2;
 
   return (
     <div className="w-full overflow-x-auto pb-2" style={{ position: "relative" }}>
       <svg
         width={totalWidth}
         height={totalHeight}
-        style={{ display: "block", fontFamily: "var(--app-font-mono, monospace)" }}
+        style={{ display: "block", fontFamily: "var(--app-font-mono, monospace)", overflow: "visible" }}
       >
         {/* Month labels */}
         {monthLabels.map((label, i) =>
@@ -89,7 +101,7 @@ export function Heatmap({ data = [] }: HeatmapProps) {
             <text
               key={i}
               x={dayLabelWidth + i * colWidth}
-              y={labelHeight - 4}
+              y={labelHeight - 5}
               fontSize={10}
               fill="currentColor"
               opacity={0.6}
@@ -118,41 +130,39 @@ export function Heatmap({ data = [] }: HeatmapProps) {
         {/* Cells */}
         {weeks.map((week, col) =>
           week.map((day, row) => {
-            if (!day) {
-              return (
-                <rect
-                  key={`${col}-${row}`}
-                  x={dayLabelWidth + col * colWidth}
-                  y={labelHeight + row * colWidth}
-                  width={cellSize}
-                  height={cellSize}
-                  rx={2}
-                  fill="transparent"
-                />
-              );
-            }
+            const isFuture = day > today;
             const dateStr = format(day, "yyyy-MM-dd");
-            const count = countMap.get(dateStr) || 0;
-            const style = getIntensityStyle(count, isDark);
+            const count = isFuture ? 0 : (countMap.get(dateStr) || 0);
+            const style = getIntensityStyle(count, isFuture, isDark);
+            const cx = dayLabelWidth + col * colWidth;
+            const cy = labelHeight + row * colWidth;
+
             return (
               <rect
                 key={`${col}-${row}`}
-                x={dayLabelWidth + col * colWidth}
-                y={labelHeight + row * colWidth}
+                x={cx}
+                y={cy}
                 width={cellSize}
                 height={cellSize}
                 rx={2}
-                fill={style.backgroundColor as string}
-                stroke={style.border?.toString().replace("1px solid ", "") as string}
+                fill={style.fill}
+                stroke={style.stroke}
                 strokeWidth={0.5}
-                style={{ cursor: "pointer" }}
+                style={{ cursor: isFuture ? "default" : "pointer" }}
                 onMouseEnter={(e) => {
-                  const rect = (e.target as SVGElement).getBoundingClientRect();
-                  const container = (e.target as SVGElement).closest(".overflow-x-auto")?.getBoundingClientRect();
+                  const svgEl = (e.target as SVGElement).ownerSVGElement!;
+                  const container = svgEl.parentElement!;
+                  const svgRect = svgEl.getBoundingClientRect();
+                  const containerRect = container.getBoundingClientRect();
+                  const svgOffsetX = svgRect.left - containerRect.left;
+                  const svgOffsetY = svgRect.top - containerRect.top;
                   setTooltip({
-                    text: `${count} ${count === 1 ? "entry" : "entries"} — ${format(day, "MMM d, yyyy")}`,
-                    x: rect.left - (container?.left ?? 0) + cellSize / 2,
-                    y: rect.top - (container?.top ?? 0) - 6,
+                    text: isFuture
+                      ? format(day, "MMM d, yyyy")
+                      : `${count} ${count === 1 ? "entry" : "entries"} — ${format(day, "MMM d, yyyy")}`,
+                    x: svgOffsetX + cx + cellSize / 2,
+                    y: svgOffsetY + cy,
+                    row,
                   });
                 }}
                 onMouseLeave={() => setTooltip(null)}
@@ -162,14 +172,20 @@ export function Heatmap({ data = [] }: HeatmapProps) {
         )}
       </svg>
 
-      {/* Tooltip */}
+      {/* Tooltip — flips below for top rows to avoid clipping */}
       {tooltip && (
         <div
           style={{
             position: "absolute",
             left: tooltip.x,
-            top: tooltip.y,
-            transform: "translate(-50%, -100%)",
+            top:
+              tooltip.row < FLIP_THRESHOLD
+                ? tooltip.y + cellSize + 6          // below the cell
+                : tooltip.y - 6,                   // above the cell
+            transform:
+              tooltip.row < FLIP_THRESHOLD
+                ? "translate(-50%, 0)"              // anchor top of tooltip to computed y
+                : "translate(-50%, -100%)",         // anchor bottom of tooltip to computed y
             pointerEvents: "none",
             whiteSpace: "nowrap",
             fontSize: 11,
@@ -188,7 +204,7 @@ export function Heatmap({ data = [] }: HeatmapProps) {
       <div className="flex items-center gap-1.5 mt-3 text-xs text-muted-foreground">
         <span>Less</span>
         {[0, 1, 3, 5, 7].map((v) => {
-          const s = getIntensityStyle(v, isDark);
+          const s = getIntensityStyle(v, false, isDark);
           return (
             <div
               key={v}
@@ -196,8 +212,8 @@ export function Heatmap({ data = [] }: HeatmapProps) {
                 width: cellSize,
                 height: cellSize,
                 borderRadius: 2,
-                backgroundColor: s.backgroundColor as string,
-                border: `0.5px solid ${s.border?.toString().replace("1px solid ", "")}`,
+                backgroundColor: s.fill,
+                border: `0.5px solid ${s.stroke}`,
                 flexShrink: 0,
               }}
             />
