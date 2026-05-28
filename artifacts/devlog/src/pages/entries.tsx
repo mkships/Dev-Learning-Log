@@ -80,32 +80,34 @@ export default function Entries() {
               {[1,2,3,4].map(i => <Skeleton key={i} className="h-32 w-full" />)}
             </div>
           ) : entries && entries.length > 0 ? (
-            entries.map((entry, idx) => (
-              <Link key={entry.id} href={`/entries/${entry.id}`}>
-                <Card className="group hover:border-primary/50 transition-all duration-300 cursor-pointer bg-card/40 hover:bg-card border-border/40 animate-in fade-in slide-in-from-bottom-2" style={{ animationDelay: `${idx * 50}ms` }}>
-                  <CardContent className="p-5">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">{entry.title}</h3>
-                      <span className="text-xs text-muted-foreground font-mono whitespace-nowrap ml-4">
-                        {format(new Date(entry.createdAt), "MMM d, yyyy")}
-                      </span>
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-3 mb-4 font-mono leading-relaxed opacity-80">
-                      {entry.content}
-                    </p>
-                    {entry.tags && entry.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {entry.tags.map(tag => (
-                          <span key={tag} className="text-xs px-2 py-0.5 rounded-sm bg-muted/50 text-muted-foreground font-mono">
-                            {tag}
-                          </span>
-                        ))}
+            <div className="space-y-4">
+              {entries.map((entry, idx) => (
+                <Link key={entry.id} href={`/entries/${entry.id}`}>
+                  <Card className="group hover:border-primary/50 transition-all duration-300 cursor-pointer bg-card/40 hover:bg-card border-border/40 animate-in fade-in slide-in-from-bottom-2" style={{ animationDelay: `${idx * 50}ms` }}>
+                    <CardContent className="p-5">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">{entry.title}</h3>
+                        <span className="text-xs text-muted-foreground font-mono whitespace-nowrap ml-4">
+                          {format(new Date(entry.createdAt), "MMM d, yyyy")}
+                        </span>
                       </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </Link>
-            ))
+                      <p className="text-sm text-muted-foreground line-clamp-3 mb-4 font-mono leading-relaxed opacity-80">
+                        {entry.content}
+                      </p>
+                      {entry.tags && entry.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {entry.tags.map(tag => (
+                            <span key={tag} className="text-xs px-2 py-0.5 rounded-sm bg-muted/50 text-muted-foreground font-mono">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
           ) : (
             <div className="text-center py-16 px-4 border border-dashed rounded-lg border-border/50 bg-card/20">
               <BookOpen className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
