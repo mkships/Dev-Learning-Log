@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { MarkdownContent } from "@/components/markdown-content";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -224,10 +225,8 @@ export default function EntryDetail() {
             </div>
           </header>
 
-          <div className="prose prose-invert max-w-none prose-pre:bg-card/50 prose-pre:border prose-pre:border-border/50">
-            <div className="whitespace-pre-wrap font-mono text-sm leading-loose text-foreground/90 bg-card/20 p-6 rounded-lg border border-border/30">
-              {entry.content}
-            </div>
+          <div className="bg-card/20 rounded-lg border border-border/30 p-6 text-sm text-foreground/90">
+            <MarkdownContent content={entry.content} />
           </div>
         </article>
       )}
