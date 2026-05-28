@@ -44,38 +44,76 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Force Dark Theme globally */
+/* Light mode — GitHub style */
 :root {
-  --background: 224 71% 4%;
-  --foreground: 213 31% 91%;
+  --background: 210 17% 98%;
+  --foreground: 215 19% 16%;
 
-  --muted: 223 47% 11%;
-  --muted-foreground: 215.4 16.3% 56.9%;
+  --muted: 210 14% 93%;
+  --muted-foreground: 215 9% 41%;
 
-  --popover: 224 71% 4%;
-  --popover-foreground: 213 31% 91%;
-  --popover-border: 216 34% 17%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 215 19% 16%;
+  --popover-border: 214 13% 83%;
 
-  --card: 224 71% 6%;
-  --card-foreground: 213 31% 91%;
-  --card-border: 216 34% 17%;
+  --card: 0 0% 100%;
+  --card-foreground: 215 19% 16%;
+  --card-border: 214 13% 83%;
 
-  --border: 216 34% 17%;
-  --input: 216 34% 17%;
+  --border: 214 13% 83%;
+  --input: 214 13% 83%;
 
-  --primary: 199 89% 48%; /* Cyan */
-  --primary-foreground: 224 71% 4%;
+  --primary: 136 71% 30%;       /* GitHub green #1a7f37 */
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 222.2 47.4% 11.2%;
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 210 14% 93%;
+  --secondary-foreground: 215 19% 16%;
 
-  --accent: 216 34% 17%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 137 55% 95%;
+  --accent-foreground: 136 71% 25%;
 
-  --destructive: 359 51% 48%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
 
-  --ring: 199 89% 48%;
+  --ring: 136 71% 30%;
+
+  --app-font-sans: 'Geist', sans-serif;
+  --app-font-mono: 'Geist Mono', monospace;
+  --radius: 0.5rem;
+}
+
+/* Dark mode */
+.dark {
+  --background: 216 28% 7%;
+  --foreground: 213 25% 90%;
+
+  --muted: 217 19% 13%;
+  --muted-foreground: 215 11% 57%;
+
+  --popover: 216 28% 7%;
+  --popover-foreground: 213 25% 90%;
+  --popover-border: 216 15% 22%;
+
+  --card: 216 24% 10%;
+  --card-foreground: 213 25% 90%;
+  --card-border: 216 15% 22%;
+
+  --border: 216 15% 22%;
+  --input: 216 15% 22%;
+
+  --primary: 128 72% 58%;       /* GitHub dark-mode green #3fb950 */
+  --primary-foreground: 216 28% 7%;
+
+  --secondary: 217 19% 13%;
+  --secondary-foreground: 213 25% 90%;
+
+  --accent: 216 15% 22%;
+  --accent-foreground: 213 25% 90%;
+
+  --destructive: 0 63% 55%;
+  --destructive-foreground: 213 25% 90%;
+
+  --ring: 128 72% 58%;
 
   --app-font-sans: 'Geist', sans-serif;
   --app-font-mono: 'Geist Mono', monospace;
