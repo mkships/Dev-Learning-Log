@@ -76,7 +76,7 @@ export function Heatmap({ data = [] }: HeatmapProps) {
     const firstVisible = week.find((d) => d >= rangeStart);
     if (!firstVisible) return "";
 
-    if (i === 0) return format(firstVisible, "MMM yyyy");
+    if (i === 0) return format(firstVisible, "MMM");
 
     // Find first visible day of previous column
     const prevFirstVisible = weeks[i - 1].find((d) => d >= rangeStart);
@@ -144,8 +144,9 @@ export function Heatmap({ data = [] }: HeatmapProps) {
             const cx = dayLabelWidth + col * colWidth;
             const cy = labelHeight + row * colWidth;
 
-            // Days before May 1 — invisible placeholder to keep grid aligned
+            // Days before May 1 — show as empty cells to fill the column visually
             if (day < rangeStart) {
+              const style = getIntensityStyle(0, true, isDark);
               return (
                 <rect
                   key={`${col}-${row}`}
@@ -154,8 +155,9 @@ export function Heatmap({ data = [] }: HeatmapProps) {
                   width={cellSize}
                   height={cellSize}
                   rx={2}
-                  fill="transparent"
-                  stroke="none"
+                  fill={style.fill}
+                  stroke={style.stroke}
+                  strokeWidth={0.5}
                 />
               );
             }
