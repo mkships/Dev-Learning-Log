@@ -80,7 +80,7 @@ export default function Entries() {
               {[1,2,3,4].map(i => <Skeleton key={i} className="h-32 w-full" />)}
             </div>
           ) : entries && entries.length > 0 ? (
-            <div className="flex flex-col gap-6">
+            <div className="grid gap-3">
               {entries.map((entry, idx) => (
                 <Link key={entry.id} href={`/entries/${entry.id}`}>
                   <Card className="group hover:border-primary/50 transition-all duration-300 cursor-pointer bg-card/40 hover:bg-card border-border/40 animate-in fade-in slide-in-from-bottom-2" style={{ animationDelay: `${idx * 50}ms` }}>
