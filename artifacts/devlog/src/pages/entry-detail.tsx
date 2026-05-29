@@ -79,7 +79,7 @@ export default function EntryDetail() {
         toast({ title: "Entry updated" });
       },
       onError: () => {
-        toast({ title: "Failed to update entry", variant: "destructive" });
+        toast({ title: "Failed to save changes", description: "Please try again.", variant: "destructive" });
       }
     });
   };
