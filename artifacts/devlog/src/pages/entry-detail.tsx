@@ -69,30 +69,25 @@ export default function EntryDetail() {
       tags: tagsArray.length > 0 ? tagsArray : undefined,
     };
 
-    console.log("[handleSave] id:", id, "payload:", JSON.stringify(payload));
-
     try {
       const res = await fetch(`/api/entries/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      console.log("[handleSave] response status:", res.status);
-      const body = await res.text();
-      console.log("[handleSave] response body:", body);
       if (!res.ok) {
+        const body = await res.text();
         toast({ title: "Failed to save changes", description: `${res.status}: ${body}`, variant: "destructive" });
         return;
       }
-      const updated = JSON.parse(body);
+      const updated = await res.json();
       queryClient.setQueryData(getGetEntryQueryKey(id), updated);
       queryClient.invalidateQueries({ queryKey: getListEntriesQueryKey() });
       queryClient.invalidateQueries({ queryKey: getGetStatsQueryKey() });
       setIsEditing(false);
       toast({ title: "Entry updated" });
     } catch (err) {
-      console.error("[handleSave] fetch error:", err);
-      toast({ title: "Failed to save changes", description: err instanceof Error ? err.message : String(err), variant: "destructive" });
+      toast({ title: "Failed to save changes", description: "Please try again.", variant: "destructive" });
     }
   };
 
