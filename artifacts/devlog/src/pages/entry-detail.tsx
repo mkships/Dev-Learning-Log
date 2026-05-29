@@ -58,30 +58,42 @@ export default function EntryDetail() {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const tagsArray = editTags
       ? editTags.split(",").map(t => t.trim()).filter(Boolean)
       : [];
 
-    updateEntry.mutate({
-      id,
-      data: {
-        title: editTitle,
-        content: editContent,
-        tags: tagsArray.length > 0 ? tagsArray : undefined,
+    const payload = {
+      title: editTitle,
+      content: editContent,
+      tags: tagsArray.length > 0 ? tagsArray : undefined,
+    };
+
+    console.log("[handleSave] id:", id, "payload:", JSON.stringify(payload));
+
+    try {
+      const res = await fetch(`/api/entries/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      console.log("[handleSave] response status:", res.status);
+      const body = await res.text();
+      console.log("[handleSave] response body:", body);
+      if (!res.ok) {
+        toast({ title: "Failed to save changes", description: `${res.status}: ${body}`, variant: "destructive" });
+        return;
       }
-    }, {
-      onSuccess: (data) => {
-        queryClient.setQueryData(getGetEntryQueryKey(id), data);
-        queryClient.invalidateQueries({ queryKey: getListEntriesQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetStatsQueryKey() });
-        setIsEditing(false);
-        toast({ title: "Entry updated" });
-      },
-      onError: () => {
-        toast({ title: "Failed to save changes", description: "Please try again.", variant: "destructive" });
-      }
-    });
+      const updated = JSON.parse(body);
+      queryClient.setQueryData(getGetEntryQueryKey(id), updated);
+      queryClient.invalidateQueries({ queryKey: getListEntriesQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getGetStatsQueryKey() });
+      setIsEditing(false);
+      toast({ title: "Entry updated" });
+    } catch (err) {
+      console.error("[handleSave] fetch error:", err);
+      toast({ title: "Failed to save changes", description: err instanceof Error ? err.message : String(err), variant: "destructive" });
+    }
   };
 
   const handleDelete = () => {
